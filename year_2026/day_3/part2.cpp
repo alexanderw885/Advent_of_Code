@@ -6,7 +6,7 @@
 #include "../Eigen/Dense"
 using Eigen::Vector2;
 
-const std::string file = "examples/ex7.txt";
+const std::string file = "input.txt";
 
 std::string vec2string(Vector2<int> vec)
 {
