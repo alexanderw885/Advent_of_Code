@@ -8,7 +8,11 @@ public:
     std::vector<int> connected;
     int row;
     int col;
-    std::string position;
+
+    Light()
+    {
+        Light(-1, {});
+    }
 
     Light(int id, std::vector<int> connected)
     {
@@ -16,12 +20,18 @@ public:
         this->connected = std::vector<int>(connected);
         this->row = -1;
         this->col = -1;
+    }
+
+    std::string get_position()
+    {
+        std::string out = "Invalid position?";
         switch(this->connected.size())
         {
-            case 2: position = "corner"; 
-            case 3: position = "side"; 
-            case 4: position = "inside"; 
+            case 2: out = "corner"; break; 
+            case 3: out = "side";  break;
+            case 4: out = "inside"; 
         }
+        return out;
     }
 
     void add_connection(int id)

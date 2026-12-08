@@ -4,6 +4,7 @@
 #include <vector>
 #include <sstream>
 #include <algorithm>
+#include <unordered_map>
 
 #include "light.h"
 
@@ -29,34 +30,45 @@ int main()
 {
     std::ifstream input(file);
     std::string line;
-    std::vector<Light> lights;
+    std::unordered_map<int, Light> lights; 
     while(getline(input, line))
     {
         Light l = parse_line(line);
-        lights.push_back(l);
-    }
-    std::sort(lights.begin(), lights.end(), [](Light l, Light r)
-    {
-        return l.id < r.id;
-    });
-
-    // Populate array with missing lights
-    for(int i = 0; i < lights.size(); i++)
-    {
-        if(lights[i].id != i)
-            lights.insert(lights.begin()+i, Light(i, std::vector<int>{}));
+        lights.insert({l.id, l});
     }
 
-    // Add missing connections to each light
-    for(int i = 1; i < lights.size(); i++)
+    for(auto iter = lights.begin(); iter != lights.end(); ++iter)
     {
-        for(int id : lights[i].connected)
-            lights[id].add_connection(i);
+        Light l = iter->second;
+        for(int id : l.connected)
+        {
+            // Add missing lights
+            if(lights.find(id) == lights.end())
+            {
+                lights.insert({ id, Light(id, std::vector<int>{}) });
+            }
+            // Add missing connections
+            auto new_light = lights.find(id);
+            new_light->second.add_connection(iter->first);
+        }
     }
 
-    for(int i = 1; i < lights.size(); i++)
+    // find first corner
+    Light corner;
+    for(auto iter = lights.begin(); iter != lights.end(); ++iter)
     {
-        std::cout << lights[i].to_string() << "\n";
+        Light l = iter->second;
+        if(l.get_position() == "corner")
+        {
+            corner = iter->second;
+            break;
+        }
     }
-    
+
+    std::cout << "Corner: " << corner.to_string() << "\n\n";
+
+    for(auto iter = lights.begin(); iter != lights.end(); ++iter)
+    {
+        std::cout << iter->second.to_string() << "\n";
+    }
 }
