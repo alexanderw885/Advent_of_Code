@@ -159,10 +159,8 @@ int main()
     int num_rows = grid.size();
     int num_cols = grid[0].size();
     int mid_id = grid[num_rows / 2][num_cols / 2];
-    std::cout << "Grid is " << num_rows << " by " << num_cols << '\n';
-    std::cout << "Part 1: " << mid_id << '\n';
-
-    
+    // std::cout << "Grid is " << num_rows << " by " << num_cols << '\n';
+    std::cout << "Part 1: " << mid_id << '\n';    
 
     // std::cout << lights[1].coord_str() << '\n';
     // std::cout << lights[2].coord_str() << '\n';
@@ -171,7 +169,7 @@ int main()
     // x = col + 20
     // y = -row + 66
 
-    std::cout << "Part 2:" << lights[2026].col + 20 <<  "," << -lights[2026].row + 66 <<'\n';
+    std::cout << "Part 2: " << lights[2026].col + 20 <<  "," << -lights[2026].row + 66 <<'\n';
 
 
 
