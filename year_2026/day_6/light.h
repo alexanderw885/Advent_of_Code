@@ -44,6 +44,12 @@ public:
         }
     }
 
+    void set_coords(int row, int col)
+    {
+        this->row = row;
+        this-> col = col;
+    }
+
     std::string to_string()
     {
         std::string out = std::to_string(this->id) + " : ";
@@ -52,5 +58,10 @@ public:
             out += std::to_string(id) + ", ";
         }
         return out;
+    }
+
+    std::string coord_str()
+    {
+        return std::to_string(this->row) + ", " + std::to_string(this->col);
     }
 };
