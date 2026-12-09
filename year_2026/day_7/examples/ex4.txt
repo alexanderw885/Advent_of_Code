@@ -1,0 +1,2 @@
+SHOVEL is 2,2 from X
+SHOVEL is at 0,0
