@@ -8,42 +8,42 @@
 
 #include "location.h"
 
-// const std::string file = "examples/ex4.txt";
-const std::string file = "input.txt";
+const std::string file = "examples/ex2.txt";
+// const std::string file = "input.txt";
 
 std::vector<int> find(std::string id, std::unordered_map<std::string, Location>& locations, std::unordered_set<std::string>& visited)
 {
-    visited.insert(id);
-    if(locations.find(id) != locations.end())
-    {
-        Location& loc = locations.at(id);
-        if(loc.type == "found")
-        {
-            return {loc.coords[0], loc.coords[1]};
-        }
-        if(loc.type == "relative")
-        {
-            std::vector<int> relative_coords = find(loc.relative_to[0], locations, visited);
-            loc.coords[0] = relative_coords[0] + loc.offset[0];
-            loc.coords[1] = relative_coords[1] + loc.offset[1];
-            loc.type = "found";
-            return {loc.coords[0], loc.coords[1]};
-        }
-        if(loc.type == "between")
-        {
-            std::vector<int> relative0 = find(loc.relative_to[0], locations, visited);
-            std::vector<int> relative1 = find(loc.relative_to[1], locations, visited);
-            loc.coords[0] = (relative0[0] + relative1[0]) / 2;
-            loc.coords[1] = (relative0[1] + relative1[1]) / 2;
-            loc.type = "found";
-            return {loc.coords[0], loc.coords[1]};
-        }
-        return locations.at(id).get_coords(locations);
-    }
-    else
-    {
+    // std::cout << "looking at " << id << '\n';
 
+    visited.insert(id);
+    if(locations.find(id) == locations.end())
+    {
+        // std::cout << " not in locations list\n";
+        return {-1, -1};
     }
+    Location loc = locations.at(id);
+    if(loc.found)
+    {
+        // std::cout << "  location " << id <<" has known coords";
+        // std::cout << "  " << loc.coords[0] << ',' << loc.coords[1] <<'\n';
+        return {loc.coords[0], loc.coords[1]};
+    }
+
+    for(Rule r : loc.rules)
+    {
+        // std::cout << "  looking at " << r.type << " rule\n";
+        if(r.type == "relative" && locations.find(r.relative_to[0]) != locations.end())
+        {
+            std::vector<int> r_coords = find(r.relative_to[0], locations, visited);
+            // std::cout << "  " << id << " has recieved the coords\n";
+            locations.at(id).coords[0] = r_coords[0] + r.offset[0];
+            locations.at(id).coords[1] = r_coords[1] + r.offset[1];
+            locations.at(id).found = 1;
+            
+            return {loc.coords[0], loc.coords[1]};
+        }
+    }
+
     return {-1, -1};
 }
 
@@ -54,8 +54,15 @@ int main()
     std::unordered_map<std::string, Location> locations;
     while(getline(input, line))
     {
-        Location l = Location(line);
-        locations.insert({l.name, l});
+        std::stringstream stream(line);
+        std::string token;
+        getline(stream, token, ' ');
+        if(locations.find(token) == locations.end())
+        {
+            Location l(line);
+            locations.insert({l.name, l});
+            continue;
+        }
     }
     std::unordered_set<std::string> visited{};
     std::vector<int> output1 = find("SHOVEL", locations, visited);
@@ -67,8 +74,8 @@ int main()
 
 
 
-    // for(auto iter = locations.begin(); iter != locations.end(); ++iter)
-    // {
-    //     std::cout << iter->second.to_string() << '\n';
-    // }
+    for(auto iter = locations.begin(); iter != locations.end(); ++iter)
+    {
+        std::cout << iter->second.to_string() << '\n';
+    }
 }
